@@ -149,6 +149,7 @@ export default function ProposalStudioAdmin({
   const [proposalData, setProposalData] = useState<ProposalDocumentData>(gshiTemplate);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [saveSucceeded, setSaveSucceeded] = useState(false);
 
   useEffect(() => {
     if (template === "gshi") setProposalData(gshiTemplate);
@@ -169,6 +170,7 @@ export default function ProposalStudioAdmin({
 
     setSaving(true);
     setSaveMessage("");
+    setSaveSucceeded(false);
 
     try {
       const payload = {
@@ -196,9 +198,7 @@ export default function ProposalStudioAdmin({
       });
 
       setSaveMessage(t("messages.saved"));
-      setTimeout(() => {
-        onSaved();
-      }, 1200);
+      setSaveSucceeded(true);
     } catch (error) {
       setSaveMessage(error instanceof Error ? t("errors.save_with_detail", { error: error.message }) : t("errors.save_failed"));
     } finally {
@@ -266,8 +266,11 @@ export default function ProposalStudioAdmin({
           title={t("dialog_title")}
           message={saveMessage}
           closeLabel={t("dialog_close")}
-          onClose={() => setSaveMessage("")}
-          variant={saveMessage.startsWith("✅") ? "info" : "danger"}
+          onClose={() => {
+            setSaveMessage("");
+            if (saveSucceeded) onSaved();
+          }}
+          variant={saveSucceeded ? "info" : "danger"}
         />
       )}
 

@@ -72,6 +72,14 @@ export default function ProposalDocument({
 
   return (
     <div id="proposal-preview-document" className="proposal-document mx-auto max-w-[210mm] font-azurio text-[#171b26] print:m-0 print:max-w-none print:p-0">
+      <div className="proposal-print-running-header" aria-hidden="true">
+        <span>{proposal.brand}</span>
+        <span>{proposal.reference} · PROPOSITION COMMERCIALE</span>
+      </div>
+      <div className="proposal-print-running-footer" aria-hidden="true">
+        <span>{proposal.creatorName} · {proposal.email} · {proposal.phone}</span>
+        <span>{proposal.clientShortName}</span>
+      </div>
       {/* Sticky Print Toolbar (Screen Only) */}
       <div className="proposal-toolbar sticky top-4 z-40 mb-6 flex justify-end gap-3 print:hidden">
         <button
