@@ -237,6 +237,16 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
 }
 
 @media print {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #f9f8f5;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   .proposal-print-running-header,
   .proposal-print-running-footer {
     display: flex !important;
@@ -297,6 +307,7 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;
+    z-index: 1 !important;
     width: 210mm !important;
     max-width: none !important;
   }
@@ -352,6 +363,11 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
 
   .proposal-sheet:not(.proposal-cover) {
     display: block !important;
+    background: transparent !important;
+  }
+
+  .proposal-sheet:not(.proposal-cover) > div:first-child > div:first-child {
+    display: none !important;
   }
 
   .proposal-sheet:not(.proposal-cover) > div:last-child {
@@ -376,6 +392,7 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
   }
 
   .proposal-cover > div:first-child,
+  .proposal-cover > div:nth-child(2),
   .proposal-cover > div:last-child {
     display: none !important;
   }
