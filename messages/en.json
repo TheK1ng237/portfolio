@@ -719,7 +719,7 @@
         "accepted": "Accepted proposals"
       },
       "recent_proposals": "Recent proposals",
-      "recent_proposals_description": "Latest proposals issued in the system",
+      "recent_proposals_description": "The three latest proposals issued in the system",
       "view_all": "View all",
       "financial_volume": "Financial volume",
       "proposals_by_currency": "Total proposal value by currency",

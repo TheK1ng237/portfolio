@@ -719,7 +719,7 @@
         "accepted": "Devis acceptés"
       },
       "recent_proposals": "Devis récents",
-      "recent_proposals_description": "Dernières propositions émises dans le système",
+      "recent_proposals_description": "Les trois dernières propositions émises dans le système",
       "view_all": "Voir tout",
       "financial_volume": "Volume financier",
       "proposals_by_currency": "Valeur totale des devis par devise",

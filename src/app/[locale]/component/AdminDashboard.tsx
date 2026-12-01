@@ -1030,7 +1030,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
                   <RecentProposalCards
                     locale={locale}
-                    proposals={proposals.slice(0, 6)}
+                    proposals={proposals.slice(0, 3)}
                     loading={loading}
                     onOpenDetail={openProposalDetail}
                     onOpenPreview={openDocumentPreview}
