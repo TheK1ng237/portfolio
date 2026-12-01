@@ -85,7 +85,7 @@ export default function ProposalDocument({
       </div>
 
       {/* PAGE 1: COVER (DARK) */}
-      <section className="proposal-sheet page dark relative mx-auto mb-6 flex min-h-[297mm] w-full flex-col justify-between overflow-hidden bg-[#0b0d18] px-[17mm] py-[16mm] text-[#f8f9fa] shadow-2xl print:m-0 print:mb-0 print:h-[297mm] print:w-[210mm] print:shadow-none">
+      <section className="proposal-sheet proposal-cover page dark relative mx-auto mb-6 flex min-h-[297mm] w-full flex-col justify-between overflow-hidden bg-[#0b0d18] px-[17mm] py-[16mm] text-[#f8f9fa] shadow-2xl print:m-0 print:mb-0 print:h-[297mm] print:w-[210mm] print:shadow-none">
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
           style={{

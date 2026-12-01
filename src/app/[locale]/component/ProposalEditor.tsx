@@ -6,7 +6,7 @@ import ProposalDocument, {
   type ProposalDocumentData,
   type ProposalPhase,
 } from "./ProposalDocument";
-import AdminNoticeModal from "./AdminNoticeModal";
+import AdminDialog from "./AdminDialog";
 import { apiFetch, API_TOKEN_STORAGE_KEY } from "@/lib/api";
 
 const DRAFT_KEY = "thek1ng237-proposal-draft-v2";
@@ -651,7 +651,7 @@ export default function ProposalEditor({
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/45">
-          <span aria-live="polite">{savedAt ? t("messages.draft_saved_at", { time: savedAt }) : isLoaded ? t("messages.auto_saved") : t("messages.loading_draft")}</span>
+          <span aria-live="polite">{notice ? "" : savedAt ? t("messages.draft_saved_at", { time: savedAt }) : isLoaded ? t("messages.auto_saved") : t("messages.loading_draft")}</span>
           <button type="button" onClick={() => setIsPreviewOpen(true)} className="font-bold text-[#ffc82c] hover:text-white">{t("ui.go_to_preview")} →</button>
         </div>
       </section>
@@ -814,10 +814,10 @@ export default function ProposalEditor({
         </div>
       )}
       {notice && (
-        <AdminNoticeModal
-          title={t("ui.notice_title")}
+        <AdminDialog
+          title={t("ui.dialog_title")}
           message={notice}
-          closeLabel={t("ui.close_preview")}
+          closeLabel={t("ui.dialog_close")}
           onClose={() => setNotice("")}
         />
       )}

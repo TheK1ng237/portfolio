@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { apiFetch, API_TOKEN_STORAGE_KEY } from "@/lib/api";
 import ProposalStudioAdmin from "./ProposalStudioAdmin";
+import AdminDialog from "./AdminDialog";
 import ProposalDocument, {
   type ProposalDocumentData,
 } from "./ProposalDocument";
@@ -192,6 +193,10 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   // Client Modal
   const [clientDialog, setClientDialog] = useState(false);
@@ -360,21 +365,18 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   }
 
   async function removeProposal(proposal: Proposal) {
-    if (
-      !window.confirm(
-        t("confirm.delete_proposal", { reference: proposal.proposalNumber }),
-      )
-    )
-      return;
-    try {
-      await apiFetch(`proposals/${proposal.id}`, { method: "DELETE", token });
-      setMessage(t("messages.proposal_deleted"));
-      setRefreshKey((k) => k + 1);
-    } catch (err) {
-      setMessage(
-        err instanceof Error ? err.message : t("errors.delete"),
-      );
-    }
+    setConfirmation({
+      message: t("confirm.delete_proposal", { reference: proposal.proposalNumber }),
+      onConfirm: async () => {
+        try {
+          await apiFetch(`proposals/${proposal.id}`, { method: "DELETE", token });
+          setMessage(t("messages.proposal_deleted"));
+          setRefreshKey((k) => k + 1);
+        } catch (err) {
+          setMessage(err instanceof Error ? err.message : t("errors.delete"));
+        }
+      },
+    });
   }
 
   function openClientEditor(client?: Client) {
@@ -425,16 +427,18 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
   async function removeClient(client: Client) {
     const name = client.companyName || `${client.firstName} ${client.lastName}`;
-    if (!window.confirm(t("confirm.delete_client", { name }))) return;
-    try {
-      await apiFetch(`clients/${client.id}`, { method: "DELETE", token });
-      setMessage(t("messages.client_deleted"));
-      setRefreshKey((k) => k + 1);
-    } catch (err) {
-      setMessage(
-        err instanceof Error ? err.message : "Suppression impossible.",
-      );
-    }
+    setConfirmation({
+      message: t("confirm.delete_client", { name }),
+      onConfirm: async () => {
+        try {
+          await apiFetch(`clients/${client.id}`, { method: "DELETE", token });
+          setMessage(t("messages.client_deleted"));
+          setRefreshKey((k) => k + 1);
+        } catch (err) {
+          setMessage(err instanceof Error ? err.message : "Suppression impossible.");
+        }
+      },
+    });
   }
 
   // Testimonial Actions
@@ -512,17 +516,18 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   }
 
   async function removeTestimonial(item: Testimonial) {
-    if (!window.confirm(t("confirm.delete_testimonial", { name: item.authorName })))
-      return;
-    try {
-      await apiFetch(`testimonials/${item.id}`, { method: "DELETE", token });
-      setMessage(t("messages.testimonial_deleted"));
-      setRefreshKey((k) => k + 1);
-    } catch (err) {
-      setMessage(
-        err instanceof Error ? err.message : t("errors.delete"),
-      );
-    }
+    setConfirmation({
+      message: t("confirm.delete_testimonial", { name: item.authorName }),
+      onConfirm: async () => {
+        try {
+          await apiFetch(`testimonials/${item.id}`, { method: "DELETE", token });
+          setMessage(t("messages.testimonial_deleted"));
+          setRefreshKey((k) => k + 1);
+        } catch (err) {
+          setMessage(err instanceof Error ? err.message : t("errors.delete"));
+        }
+      },
+    });
   }
 
   async function openProposalDetail(proposal: Proposal) {
@@ -743,16 +748,19 @@ export default function AdminDashboard({ locale }: { locale: string }) {
             </button>
           </form>
 
-          {message && (
-            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-              {message}
-            </div>
-          )}
-
           <p className="mt-5 text-center text-xs text-white/40">
             {t("ui.security_note")}
           </p>
         </div>
+        {message && (
+          <AdminDialog
+            title={t("dialogs.notice_title")}
+            message={message}
+            closeLabel={t("dialogs.close")}
+            onClose={() => setMessage("")}
+            variant="danger"
+          />
+        )}
       </main>
     );
   }
@@ -952,26 +960,6 @@ export default function AdminDashboard({ locale }: { locale: string }) {
               )}
             </div>
           </header>
-
-          <AnimatePresence>
-            {message && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="mb-6 flex items-center justify-between rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-200 print:hidden"
-              >
-                <span>{message}</span>
-                <button
-                  type="button"
-                  onClick={() => setMessage("")}
-                  className="text-base text-amber-400 hover:text-white"
-                >
-                  ×
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           {/* TAB 1: OVERVIEW */}
           {view === "overview" && (
@@ -1745,6 +1733,30 @@ export default function AdminDashboard({ locale }: { locale: string }) {
             <ProposalDocument proposal={previewDocumentData} />
           </div>
         </div>
+      )}
+      {message && (
+        <AdminDialog
+          title={t("dialogs.notice_title")}
+          message={message}
+          closeLabel={t("dialogs.close")}
+          onClose={() => setMessage("")}
+        />
+      )}
+      {confirmation && (
+        <AdminDialog
+          title={t("dialogs.confirm_title")}
+          message={confirmation.message}
+          closeLabel={t("dialogs.close")}
+          cancelLabel={t("dialogs.cancel")}
+          confirmLabel={t("dialogs.confirm_delete")}
+          onClose={() => setConfirmation(null)}
+          onConfirm={() => {
+            const confirm = confirmation.onConfirm;
+            setConfirmation(null);
+            confirm();
+          }}
+          variant="danger"
+        />
       )}
     </div>
   );

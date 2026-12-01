@@ -466,6 +466,8 @@
   "AdminPage": {
     "editor": {
       "ui": {
+        "dialog_title": "Information",
+        "dialog_close": "Fermer",
         "client_to_save": "Client à enregistrer",
         "saved_proposals": "Devis enregistrés",
         "generator_title": "Générateur de devis",
@@ -475,8 +477,7 @@
         "export_json": "Exporter JSON",
         "restore_template": "Restaurer le modèle",
         "go_to_preview": "Aller à l’aperçu",
-        "close_preview": "Fermer l’aperçu",
-        "notice_title": "Information"
+        "close_preview": "Fermer l’aperçu"
       },
       "sections": {
         "identity_title": "Identité & client",
@@ -614,6 +615,8 @@
       }
     },
     "studio": {
+      "dialog_title": "Enregistrement du devis",
+      "dialog_close": "Fermer",
       "template_label": "Modèle de départ",
       "templates": {
         "gshi": "GSHI · Site vitrine",
@@ -624,10 +627,8 @@
       "no_clients": "Aucun client en base (ajoutez d’abord un client)",
       "saving": "Enregistrement…",
       "save": "Enregistrer le devis dans la base",
-      "notice_title": "Résultat de l’enregistrement",
-      "close": "Fermer",
       "messages": {
-        "saved": "Devis enregistré avec succès."
+        "saved": "Devis enregistré avec succès. Redirection vers la liste des devis…"
       },
       "errors": {
         "select_client": "Erreur : veuillez sélectionner un client destinataire avant d’enregistrer.",
@@ -649,6 +650,13 @@
       "delete_proposal": "Voulez-vous supprimer définitivement le devis {reference} ?",
       "delete_client": "Supprimer la fiche client {name} ?",
       "delete_testimonial": "Supprimer le témoignage de {name} ?"
+    },
+    "dialogs": {
+      "notice_title": "Notification",
+      "close": "Fermer",
+      "confirm_title": "Confirmer la suppression",
+      "cancel": "Annuler",
+      "confirm_delete": "Supprimer"
     },
     "messages": {
       "proposal_status_updated": "Statut du devis {reference} mis à jour.",

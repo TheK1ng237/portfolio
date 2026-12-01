@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import ProposalEditor from "./ProposalEditor";
-import AdminNoticeModal from "./AdminNoticeModal";
+import AdminDialog from "./AdminDialog";
 import { type ProposalDocumentData } from "./ProposalDocument";
 import { apiFetch } from "@/lib/api";
 
@@ -149,7 +149,6 @@ export default function ProposalStudioAdmin({
   const [proposalData, setProposalData] = useState<ProposalDocumentData>(gshiTemplate);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [saveSucceeded, setSaveSucceeded] = useState(false);
 
   useEffect(() => {
     if (template === "gshi") setProposalData(gshiTemplate);
@@ -196,10 +195,11 @@ export default function ProposalStudioAdmin({
         body: JSON.stringify(payload),
       });
 
-      setSaveSucceeded(true);
       setSaveMessage(t("messages.saved"));
+      setTimeout(() => {
+        onSaved();
+      }, 1200);
     } catch (error) {
-      setSaveSucceeded(false);
       setSaveMessage(error instanceof Error ? t("errors.save_with_detail", { error: error.message }) : t("errors.save_failed"));
     } finally {
       setSaving(false);
@@ -262,14 +262,12 @@ export default function ProposalStudioAdmin({
       </div>
 
       {saveMessage && (
-        <AdminNoticeModal
-          title={t("notice_title")}
+        <AdminDialog
+          title={t("dialog_title")}
           message={saveMessage}
-          closeLabel={t("close")}
-          onClose={() => {
-            setSaveMessage("");
-            if (saveSucceeded) onSaved();
-          }}
+          closeLabel={t("dialog_close")}
+          onClose={() => setSaveMessage("")}
+          variant={saveMessage.startsWith("✅") ? "info" : "danger"}
         />
       )}
 

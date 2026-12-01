@@ -293,7 +293,6 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
   }
 
   .proposal-sheet {
-    display: block !important;
     width: 210mm !important;
     min-height: 297mm !important;
     height: auto !important;
@@ -306,25 +305,30 @@ html:has(.admin-shell)::-webkit-scrollbar-thumb:hover {
     break-inside: auto !important;
     overflow: visible !important;
     position: relative !important;
-    box-decoration-break: clone !important;
-    -webkit-box-decoration-break: clone !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  .proposal-sheet:first-of-type {
+  .proposal-sheet:not(.proposal-cover) {
+    display: block !important;
+  }
+
+  .proposal-sheet:not(.proposal-cover) > div:last-child {
+    margin-top: 12mm !important;
+  }
+
+  .proposal-sheet:not(.proposal-cover) .space-y-4 > div,
+  .proposal-sheet:not(.proposal-cover) tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .proposal-cover {
     display: flex !important;
-  }
-
-  .proposal-sheet:not(:first-of-type) > .relative.z-10:last-child {
-    margin-top: 18mm !important;
-  }
-
-  .proposal-sheet .space-y-4 > div,
-  .proposal-sheet fieldset,
-  .proposal-sheet tr {
-    page-break-inside: avoid;
-    break-inside: avoid;
+    height: 297mm !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .proposal-sheet:last-child {

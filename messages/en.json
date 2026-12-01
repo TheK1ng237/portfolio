@@ -466,6 +466,8 @@
   "AdminPage": {
     "editor": {
       "ui": {
+        "dialog_title": "Information",
+        "dialog_close": "Close",
         "client_to_save": "Client to save",
         "saved_proposals": "Saved proposals",
         "generator_title": "Proposal generator",
@@ -475,8 +477,7 @@
         "export_json": "Export JSON",
         "restore_template": "Restore template",
         "go_to_preview": "Go to preview",
-        "close_preview": "Close preview",
-        "notice_title": "Information"
+        "close_preview": "Close preview"
       },
       "sections": {
         "identity_title": "Identity & client",
@@ -614,6 +615,8 @@
       }
     },
     "studio": {
+      "dialog_title": "Proposal save",
+      "dialog_close": "Close",
       "template_label": "Starting template",
       "templates": {
         "gshi": "GSHI · Brochure website",
@@ -624,10 +627,8 @@
       "no_clients": "No clients in the database (add a client first)",
       "saving": "Saving…",
       "save": "Save proposal to database",
-      "notice_title": "Save result",
-      "close": "Close",
       "messages": {
-        "saved": "Proposal saved successfully."
+        "saved": "Proposal saved. Redirecting to the proposal list…"
       },
       "errors": {
         "select_client": "Please select a recipient client before saving.",
@@ -649,6 +650,13 @@
       "delete_proposal": "Permanently delete proposal {reference}?",
       "delete_client": "Delete the client record for {name}?",
       "delete_testimonial": "Delete the testimonial by {name}?"
+    },
+    "dialogs": {
+      "notice_title": "Notification",
+      "close": "Close",
+      "confirm_title": "Confirm deletion",
+      "cancel": "Cancel",
+      "confirm_delete": "Delete"
     },
     "messages": {
       "proposal_status_updated": "Status of proposal {reference} updated.",
