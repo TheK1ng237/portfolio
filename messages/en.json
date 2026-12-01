@@ -475,7 +475,8 @@
         "export_json": "Export JSON",
         "restore_template": "Restore template",
         "go_to_preview": "Go to preview",
-        "close_preview": "Close preview"
+        "close_preview": "Close preview",
+        "notice_title": "Information"
       },
       "sections": {
         "identity_title": "Identity & client",
@@ -623,8 +624,10 @@
       "no_clients": "No clients in the database (add a client first)",
       "saving": "Saving…",
       "save": "Save proposal to database",
+      "notice_title": "Save result",
+      "close": "Close",
       "messages": {
-        "saved": "Proposal saved. Redirecting to the proposal list…"
+        "saved": "Proposal saved successfully."
       },
       "errors": {
         "select_client": "Please select a recipient client before saving.",

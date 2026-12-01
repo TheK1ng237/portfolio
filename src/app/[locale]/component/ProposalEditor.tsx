@@ -6,6 +6,7 @@ import ProposalDocument, {
   type ProposalDocumentData,
   type ProposalPhase,
 } from "./ProposalDocument";
+import AdminNoticeModal from "./AdminNoticeModal";
 import { apiFetch, API_TOKEN_STORAGE_KEY } from "@/lib/api";
 
 const DRAFT_KEY = "thek1ng237-proposal-draft-v2";
@@ -70,6 +71,158 @@ function isProposalDocumentData(value: unknown): value is ProposalDocumentData {
     && value.timeline.every((item) => isRecord(item)
       && typeof item.period === "string"
       && typeof item.description === "string");
+}
+
+type QuoteImportData = Record<string, unknown> & {
+  client: string;
+  objet: string;
+  devise: string;
+  montant_total: number;
+  lots: { intitule: string; montant: number; livrables: string[] }[];
+};
+
+function getQuoteData(value: unknown): QuoteImportData | null {
+  if (!isRecord(value)) return null;
+  const quote = isRecord(value.devis) ? value.devis : value;
+  if (
+    typeof quote.client !== "string"
+    || typeof quote.objet !== "string"
+    || typeof quote.devise !== "string"
+    || typeof quote.montant_total !== "number"
+    || !Number.isFinite(quote.montant_total)
+    || !Array.isArray(quote.lots)
+    || !quote.lots.every((lot) => isRecord(lot)
+      && typeof lot.intitule === "string"
+      && typeof lot.montant === "number"
+      && Number.isFinite(lot.montant)
+      && Array.isArray(lot.livrables)
+      && lot.livrables.every((deliverable) => typeof deliverable === "string"))
+  ) {
+    return null;
+  }
+  return quote as QuoteImportData;
+}
+
+function importQuoteData(
+  quote: QuoteImportData,
+  base: ProposalDocumentData,
+): ProposalDocumentData {
+  const lots = quote.lots;
+  const payments = Array.isArray(quote.paiement)
+    ? quote.paiement.filter((payment): payment is Record<string, unknown> =>
+      isRecord(payment)
+      && typeof payment.etape === "string"
+      && typeof payment.pourcentage === "number"
+      && Number.isFinite(payment.pourcentage))
+    : [];
+  const context = isRecord(quote.contexte) ? quote.contexte : {};
+  const observations = Array.isArray(context.constats_importants)
+    ? context.constats_importants.filter((item): item is string => typeof item === "string")
+    : [];
+  const option = isRecord(quote.option_par_etapes) ? quote.option_par_etapes : {};
+  const phase1 = isRecord(option.phase_1) ? option.phase_1 : {};
+  const phase2 = isRecord(option.phase_2) ? option.phase_2 : {};
+  const client = quote.client;
+  const clientShortName = client.match(/\(([^)]+)\)/)?.[1] ?? client;
+  const clientContext = [
+    typeof context.site_existant === "string" ? context.site_existant : "",
+    observations.length ? `Constats :\n${observations.map((item) => `- ${item}`).join("\n")}` : "",
+    typeof context.limite_de_l_estimation === "string" ? context.limite_de_l_estimation : "",
+  ].filter(Boolean).join("\n\n");
+  const phaseRecommendation = typeof option.recommandation === "string"
+    ? option.recommandation
+    : "";
+  const stagedOption = [
+    typeof phase1.intitule === "string"
+      ? `${phase1.intitule} : ${typeof phase1.montant === "number" ? phase1.montant.toLocaleString("fr-FR") : ""} ${quote.devise}`
+      : "",
+    typeof phase1.exclusion === "string" ? phase1.exclusion : "",
+    typeof phase2.intitule === "string"
+      ? `${phase2.intitule} : ${typeof phase2.montant === "number" ? phase2.montant.toLocaleString("fr-FR") : ""} ${quote.devise}`
+      : "",
+  ].filter(Boolean).join("\n");
+  const conditions = Array.isArray(quote.conditions)
+    ? quote.conditions.filter((item): item is string => typeof item === "string")
+    : [];
+  const exclusions = Array.isArray(quote.non_inclus)
+    ? quote.non_inclus.filter((item): item is string => typeof item === "string")
+    : [];
+  const duration = typeof quote.duree_estimee === "string" ? quote.duree_estimee : "";
+  const lotText = (index: number) => lots[index]?.livrables.join("\n") ?? "";
+  const designLots = lots.slice(0, 2);
+  const developmentLots = lots.slice(2);
+
+  return {
+    ...base,
+    clientName: client,
+    clientShortName,
+    recipient: client,
+    summary: quote.objet,
+    validity: typeof quote.validite === "string" ? quote.validite : base.validity,
+    projectOverviewTitle: quote.objet,
+    context: clientContext || quote.objet,
+    centralChallenge: "Administrer le site GSHI et assurer le suivi des demandes de contact depuis un espace dédié.",
+    objectives: [
+      {
+        title: "Administrer le site bilingue",
+        description: "Mettre à jour les pages, les informations communes et les contenus en français et en anglais.",
+        accent: "border-t-[#ffc82c]",
+      },
+      {
+        title: "Gérer services et actualités",
+        description: "Administrer les offres, les médias et les publications du site.",
+        accent: "border-t-[#ff3b56]",
+      },
+      {
+        title: "Suivre les demandes de contact",
+        description: "Recevoir, consulter et suivre les demandes envoyées depuis le formulaire.",
+        accent: "border-t-[#10b981]",
+      },
+    ],
+    orientation: phaseRecommendation || quote.objet,
+    designSectionTitle: "Cadrer une administration claire et accessible",
+    designPhases: designLots.map((lot, index) => ({
+      number: String(index + 1).padStart(2, "0"),
+      title: lot.intitule,
+      description: lot.livrables.join(" "),
+      deliverables: lot.livrables,
+    })),
+    journeys: [
+      "Se connecter à l’espace administrateur.",
+      "Mettre à jour les contenus du site en français et en anglais.",
+      "Publier les actualités et suivre les demandes de contact.",
+    ],
+    designPrinciples: [
+      "Administration simple à prendre en main.",
+      "Contenus français et anglais clairement organisés.",
+      "Interface utilisable sur ordinateur et mobile.",
+    ],
+    developmentSectionTitle: "Mettre en place les fonctions du backoffice",
+    developmentIntroduction: "Réalisation des outils d’administration, des contenus et des fonctions prévues au périmètre.",
+    developmentPhases: developmentLots.map((lot, index) => ({
+      number: String(index + 3).padStart(2, "0"),
+      title: lot.intitule,
+      description: lot.livrables.join(" "),
+      deliverables: lot.livrables,
+    })),
+    implementationNotes: stagedOption,
+    deployment: lotText(lots.length - 1),
+    budgetIntroduction: `Montant total : ${quote.montant_total.toLocaleString("fr-FR")} ${quote.devise}.`,
+    currency: quote.devise,
+    budgetItems: lots.map((lot) => ({
+      phase: lot.intitule,
+      deliverables: lot.livrables.join("\n"),
+      amount: lot.montant,
+    })),
+    payments: payments.map((payment) => ({
+      label: `${payment.pourcentage} %`,
+      percentage: payment.pourcentage as number,
+      milestone: payment.etape as string,
+    })),
+    timeline: duration ? [{ period: duration, description: "Durée estimée de réalisation." }] : [],
+    clientInputs: conditions.join("\n"),
+    finalChecks: exclusions.join("\n"),
+  };
 }
 
 function Field({
@@ -265,8 +418,10 @@ function ObjectiveEditor({
 
 export default function ProposalEditor({
   initialProposal,
+  onProposalChange,
 }: {
   initialProposal: ProposalDocumentData;
+  onProposalChange: (proposal: ProposalDocumentData) => void;
 }) {
   const t = useTranslations("AdminPage.editor");
   const locale = useLocale();
@@ -286,12 +441,18 @@ export default function ProposalEditor({
   const [savedProposals, setSavedProposals] = useState<{ id: string; proposalNumber: string; title: string }[]>([]);
   const [selectedSavedProposal, setSelectedSavedProposal] = useState("");
   const importInput = useRef<HTMLInputElement>(null);
-  const draftKey = `${DRAFT_KEY}:${initialProposal.reference}`;
+  const initialProposalRef = useRef(initialProposal);
+  const draftKey = `${DRAFT_KEY}:${initialProposalRef.current.reference}`;
+
+  function commitProposal(nextProposal: ProposalDocumentData) {
+    setProposal(nextProposal);
+    onProposalChange(nextProposal);
+  }
 
   useEffect(() => {
     try {
       setToken(localStorage.getItem(API_TOKEN_STORAGE_KEY) ?? "");
-      const recipient = initialProposal.recipient.replace(/^(M\.?|Mme|M\s*me)\s*/i, "").trim().split(/\s+/);
+      const recipient = initialProposalRef.current.recipient.replace(/^(M\.?|Mme|M\s*me)\s*/i, "").trim().split(/\s+/);
       setClientFirstName(recipient[0] ?? "");
       setClientLastName(recipient.slice(1).join(" "));
       if (localStorage.getItem(LEGACY_DRAFT_KEY)) {
@@ -303,6 +464,7 @@ export default function ProposalEditor({
         const parsed: unknown = JSON.parse(savedDraft);
         if (isProposalDocumentData(parsed)) {
           setProposal(parsed);
+          onProposalChange(parsed);
         } else {
           localStorage.removeItem(draftKey);
         }
@@ -311,7 +473,7 @@ export default function ProposalEditor({
       setNotice(t("messages.draft_load_failed"));
     }
     setIsLoaded(true);
-  }, [draftKey, initialProposal, t]);
+  }, [draftKey, onProposalChange, t]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -327,7 +489,7 @@ export default function ProposalEditor({
   }, [draftKey, isLoaded, proposal, locale, t]);
 
   function updateField<Key extends keyof ProposalDocumentData>(key: Key, value: ProposalDocumentData[Key]) {
-    setProposal((current) => ({ ...current, [key]: value }));
+    commitProposal({ ...proposal, [key]: value });
   }
 
   function exportProposal() {
@@ -347,8 +509,13 @@ export default function ProposalEditor({
     if (!file) return;
     try {
       const imported: unknown = JSON.parse(await file.text());
-      if (!isProposalDocumentData(imported)) throw new Error("invalid proposal");
-      setProposal(imported);
+      if (isProposalDocumentData(imported)) {
+        commitProposal(imported);
+      } else {
+        const quote = getQuoteData(imported);
+        if (!quote) throw new Error("invalid proposal");
+        commitProposal(importQuoteData(quote, proposal));
+      }
       setNotice(t("messages.imported"));
     } catch {
       setNotice(t("errors.invalid_file"));
@@ -430,7 +597,7 @@ export default function ProposalEditor({
         token,
         body: JSON.stringify({ documentData: savedDocument }),
       });
-      setProposal(savedDocument);
+      commitProposal(savedDocument);
       setSelectedSavedProposal(created.id);
       setNotice(t("messages.proposal_saved", { reference: created.proposalNumber }));
     } catch (error) {
@@ -458,7 +625,7 @@ export default function ProposalEditor({
       if (!isProposalDocumentData(loaded.documentData)) {
         throw new Error(t("errors.not_editable"));
       }
-      setProposal(loaded.documentData);
+      commitProposal(loaded.documentData);
       setNotice(t("messages.proposal_loaded"));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t("errors.load_proposals"));
@@ -480,11 +647,11 @@ export default function ProposalEditor({
             <input ref={importInput} type="file" accept="application/json,.json" className="hidden" onChange={importProposal} />
             <button type="button" onClick={() => importInput.current?.click()} className="border border-white/20 px-3 py-2 text-xs font-bold text-white hover:border-[#ffc82c] hover:text-[#ffc82c]">{t("ui.import_json")}</button>
             <button type="button" onClick={exportProposal} className="border border-[#ffc82c]/60 px-3 py-2 text-xs font-bold text-[#ffc82c] hover:bg-[#ffc82c] hover:text-[#0b0d18]">{t("ui.export_json")}</button>
-            <button type="button" onClick={() => { setProposal(initialProposal); setNotice(t("messages.template_restored")); }} className="border border-white/20 px-3 py-2 text-xs font-bold text-white/70 hover:border-white hover:text-white">{t("ui.restore_template")}</button>
+            <button type="button" onClick={() => { commitProposal(initialProposal); setNotice(t("messages.template_restored")); }} className="border border-white/20 px-3 py-2 text-xs font-bold text-white/70 hover:border-white hover:text-white">{t("ui.restore_template")}</button>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/45">
-          <span aria-live="polite">{notice || (savedAt ? t("messages.draft_saved_at", { time: savedAt }) : isLoaded ? t("messages.auto_saved") : t("messages.loading_draft"))}</span>
+          <span aria-live="polite">{savedAt ? t("messages.draft_saved_at", { time: savedAt }) : isLoaded ? t("messages.auto_saved") : t("messages.loading_draft")}</span>
           <button type="button" onClick={() => setIsPreviewOpen(true)} className="font-bold text-[#ffc82c] hover:text-white">{t("ui.go_to_preview")} →</button>
         </div>
       </section>
@@ -645,6 +812,14 @@ export default function ProposalEditor({
           </div>
           <ProposalDocument proposal={proposal} />
         </div>
+      )}
+      {notice && (
+        <AdminNoticeModal
+          title={t("ui.notice_title")}
+          message={notice}
+          closeLabel={t("ui.close_preview")}
+          onClose={() => setNotice("")}
+        />
       )}
     </div>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import ProposalEditor from "./ProposalEditor";
+import AdminNoticeModal from "./AdminNoticeModal";
 import { type ProposalDocumentData } from "./ProposalDocument";
 import { apiFetch } from "@/lib/api";
 
@@ -148,6 +149,7 @@ export default function ProposalStudioAdmin({
   const [proposalData, setProposalData] = useState<ProposalDocumentData>(gshiTemplate);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [saveSucceeded, setSaveSucceeded] = useState(false);
 
   useEffect(() => {
     if (template === "gshi") setProposalData(gshiTemplate);
@@ -174,7 +176,9 @@ export default function ProposalStudioAdmin({
         title: proposalData.summary || `Devis ${proposalData.reference}`,
         description: `Cadrage et proposition tarifaire pour ${proposalData.clientName}`,
         clientId: selectedClientId,
-        currency: proposalData.currency || "XAF",
+        currency: proposalData.currency.trim().toUpperCase() === "FCFA"
+          ? "XAF"
+          : proposalData.currency.trim().toUpperCase() || "XAF",
         discount: 0,
         documentData: proposalData,
         items: proposalData.budgetItems.map((item, index) => ({
@@ -192,11 +196,10 @@ export default function ProposalStudioAdmin({
         body: JSON.stringify(payload),
       });
 
+      setSaveSucceeded(true);
       setSaveMessage(t("messages.saved"));
-      setTimeout(() => {
-        onSaved();
-      }, 1200);
     } catch (error) {
+      setSaveSucceeded(false);
       setSaveMessage(error instanceof Error ? t("errors.save_with_detail", { error: error.message }) : t("errors.save_failed"));
     } finally {
       setSaving(false);
@@ -259,20 +262,24 @@ export default function ProposalStudioAdmin({
       </div>
 
       {saveMessage && (
-        <div
-          className={`rounded-xl border p-3.5 text-xs font-semibold ${
-            saveMessage.includes("✅")
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-300"
-          }`}
-        >
-          {saveMessage}
-        </div>
+        <AdminNoticeModal
+          title={t("notice_title")}
+          message={saveMessage}
+          closeLabel={t("close")}
+          onClose={() => {
+            setSaveMessage("");
+            if (saveSucceeded) onSaved();
+          }}
+        />
       )}
 
       {/* Editor Viewport */}
       <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-2 sm:p-4">
-        <ProposalEditor initialProposal={proposalData} />
+        <ProposalEditor
+          key={template}
+          initialProposal={proposalData}
+          onProposalChange={setProposalData}
+        />
       </div>
     </div>
   );

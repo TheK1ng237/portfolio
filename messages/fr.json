@@ -475,7 +475,8 @@
         "export_json": "Exporter JSON",
         "restore_template": "Restaurer le modèle",
         "go_to_preview": "Aller à l’aperçu",
-        "close_preview": "Fermer l’aperçu"
+        "close_preview": "Fermer l’aperçu",
+        "notice_title": "Information"
       },
       "sections": {
         "identity_title": "Identité & client",
@@ -623,8 +624,10 @@
       "no_clients": "Aucun client en base (ajoutez d’abord un client)",
       "saving": "Enregistrement…",
       "save": "Enregistrer le devis dans la base",
+      "notice_title": "Résultat de l’enregistrement",
+      "close": "Fermer",
       "messages": {
-        "saved": "Devis enregistré avec succès. Redirection vers la liste des devis…"
+        "saved": "Devis enregistré avec succès."
       },
       "errors": {
         "select_client": "Erreur : veuillez sélectionner un client destinataire avant d’enregistrer.",

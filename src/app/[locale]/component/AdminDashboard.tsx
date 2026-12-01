@@ -1165,7 +1165,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
           {/* TAB 3: STUDIO DEVIS */}
           {view === "studio" && (
-            <div className="print:hidden">
+            <div>
               <ProposalStudioAdmin
                 token={token}
                 clients={clients}
