@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { apiFetch, API_TOKEN_STORAGE_KEY } from "@/lib/api";
 import ProposalStudioAdmin from "./ProposalStudioAdmin";
@@ -175,6 +175,7 @@ function InputField({
 export default function AdminDashboard({ locale }: { locale: string }) {
   const t = useTranslations("AdminPage");
   const [view, setView] = useState<View>("overview");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [token, setToken] = useState("");
   const [user, setUser] = useState<AdminUser | null>(null);
   const [authState, setAuthState] = useState<
@@ -182,6 +183,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   >("checking");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [proposals, setProposals] = useState<Proposal[]>([]);
@@ -665,24 +667,21 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   if (authState === "signed-out") {
     return (
       <main className="grid min-h-screen place-items-center bg-[#07090e] px-4 py-12 font-azurio text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#10141e]/90 p-8 shadow-2xl backdrop-blur-xl">
-          <div className="flex items-center justify-between border-b border-white/10 pb-6">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#10141e] p-5 shadow-xl sm:p-8">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <a
               href={`/${locale}`}
               className="text-xs font-bold uppercase tracking-widest text-amber-400 hover:underline"
             >
               ← Portfolio
             </a>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-              {t("ui.api_online")}
-            </span>
           </div>
 
           <div className="mt-6 text-center">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/10 font-achiko text-2xl font-black text-amber-400 shadow-[0_0_20px_rgba(255,200,44,0.2)]">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-achiko text-xl font-black text-amber-400">
               K
             </div>
-            <h1 className="mt-4 font-achiko text-2xl tracking-wide text-white">
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
               {t("ui.console_title")}
             </h1>
             <p className="mt-1 text-xs text-white/50">
@@ -699,19 +698,44 @@ export default function AdminDashboard({ locale }: { locale: string }) {
               required
               placeholder="admin@Thek1ng237.com"
             />
-            <InputField
-              label={t("ui.password_label")}
-              type="password"
-              value={password}
-              onChange={setPassword}
-              required
-              placeholder="••••••••••••"
-            />
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="mb-1.5 block text-xs font-bold text-white/70"
+              >
+                {t("ui.password_label")}
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  placeholder="••••••••••••"
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-[#0b0d14] px-3.5 py-2.5 pr-12 text-xs text-white placeholder-white/30 outline-none transition focus:border-amber-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={t(
+                    showPassword ? "ui.hide_password" : "ui.show_password",
+                  )}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/50 transition hover:text-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
+                >
+                  <i
+                    className={`pi ${showPassword ? "pi-eye-slash" : "pi-eye"} text-sm`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 w-full rounded-xl border border-amber-400/50 bg-gradient-to-r from-amber-500 to-amber-400 py-3 text-xs font-black uppercase tracking-widest text-black shadow-[0_0_20px_rgba(255,200,44,0.3)] transition hover:scale-[1.02] disabled:opacity-50"
+              className="mt-2 w-full rounded-xl bg-amber-400 py-3 text-xs font-bold text-black transition-colors hover:bg-amber-300 disabled:opacity-50"
             >
               {loading
                 ? t("ui.authenticating")
@@ -725,7 +749,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
             </div>
           )}
 
-          <p className="mt-6 text-center text-[10px] text-white/30">
+          <p className="mt-5 text-center text-xs text-white/40">
             {t("ui.security_note")}
           </p>
         </div>
@@ -742,33 +766,87 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   ];
 
   return (
-    <div className="admin-shell min-h-screen bg-[#07090e] font-azurio text-white print:bg-white print:text-black">
-      <div className="mx-auto grid min-h-screen max-w-[1720px] lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="admin-shell min-h-screen w-full min-w-0 bg-[#07090e] font-azurio text-white print:bg-white print:text-black">
+      <div className="mx-auto grid min-h-screen w-full min-w-0 max-w-[1720px] grid-cols-1 grid-rows-[auto_1fr] lg:grid-cols-[248px_minmax(0,1fr)] lg:grid-rows-1">
         {/* Sidebar */}
-        <aside className="sticky top-0 z-40 flex flex-col justify-between border-b border-white/10 bg-[#0c0f18] px-5 py-6 lg:h-screen lg:border-b-0 lg:border-r print:hidden">
+        <aside className="sticky top-0 z-40 flex flex-col border-b border-white/10 bg-[#0c0f18] px-4 py-3 sm:px-6 lg:h-screen lg:justify-between lg:border-b-0 lg:border-r lg:px-5 lg:py-6 print:hidden">
           <div>
             <div className="flex items-center justify-between">
               <a href={`/${locale}`} className="group flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl border border-amber-400/50 bg-amber-400/10 font-achiko text-base font-black text-amber-400 transition group-hover:scale-105">
+                <div className="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 font-achiko text-sm font-bold text-amber-400">
                   K
                 </div>
                 <div>
-                  <span className="block text-xs font-bold tracking-widest text-white">
+                  <span className="block text-sm font-semibold text-white">
                     Thek1ng237
-                  </span>
-                  <span className="block text-[9px] uppercase tracking-wider text-amber-400/80">
-                    {t("ui.suite_name")}
                   </span>
                 </div>
               </a>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-400">
-                <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
-                API
-              </span>
+              <button
+                type="button"
+                aria-label={t(
+                  isMobileMenuOpen ? "ui.close_menu" : "ui.open_menu",
+                )}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="admin-mobile-navigation"
+                onClick={() => setIsMobileMenuOpen((open) => !open)}
+                className="flex size-9 items-center justify-center rounded-lg border border-white/10 text-white/70 transition hover:bg-white/5 hover:text-white lg:hidden"
+              >
+                <i
+                  className={`pi ${isMobileMenuOpen ? "pi-times" : "pi-bars"} text-sm`}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
 
+            <AnimatePresence initial={false}>
+              {isMobileMenuOpen && (
+                <motion.nav
+                  id="admin-mobile-navigation"
+                  initial={{ height: 0, opacity: 0, y: -6 }}
+                  animate={{ height: "auto", opacity: 1, y: 0 }}
+                  exit={{ height: 0, opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="admin-nav mt-3 grid gap-1 overflow-hidden border-t border-white/10 pt-2 lg:hidden"
+                  aria-label={t("ui.nav_label")}
+                >
+                  {navItems.map((item) => {
+                    const isActive = view === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setView(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-lg border-l-2 px-4 py-3 text-left text-xs font-medium transition-colors ${
+                          isActive
+                            ? "border-amber-400 bg-white/[0.05] text-white"
+                            : "border-transparent text-white/60 hover:bg-white/[0.03] hover:text-white"
+                        }`}
+                      >
+                        <i
+                          className={`${item.icon} text-sm ${isActive ? "text-amber-400" : "text-white/40"}`}
+                        />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="mt-1 flex w-full items-center gap-3 border-t border-white/10 px-4 py-3 text-left text-xs font-medium text-white/50 transition hover:text-white"
+                  >
+                    <i className="pi pi-sign-out text-sm" aria-hidden="true" />
+                    <span>{t("logout")}</span>
+                  </button>
+                </motion.nav>
+              )}
+            </AnimatePresence>
+
             <nav
-              className="mt-8 space-y-1.5"
+              className="admin-nav hidden lg:mt-8 lg:block lg:space-y-1.5"
               aria-label={t("ui.nav_label")}
             >
               {navItems.map((item) => {
@@ -778,35 +856,29 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                     key={item.id}
                     type="button"
                     onClick={() => setView(item.id)}
-                    className={`relative flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-xs font-bold transition ${
+                    className={`flex w-full items-center gap-3 rounded-lg border-l-2 px-4 py-3 text-left text-xs font-medium transition-colors ${
                       isActive
-                        ? "bg-amber-400/15 text-amber-300 shadow-[0_0_15px_rgba(255,200,44,0.15)]"
-                        : "text-white/60 hover:bg-white/5 hover:text-white"
+                        ? "border-amber-400 bg-white/[0.05] text-white"
+                        : "border-transparent text-white/60 hover:bg-white/[0.03] hover:text-white"
                     }`}
                   >
                     <i
                       className={`${item.icon} text-sm ${isActive ? "text-amber-400" : "text-white/40"}`}
                     />
                     <span>{item.label}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeNavIndicator"
-                        className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-amber-400"
-                      />
-                    )}
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          <div className="mt-8 border-t border-white/10 pt-5">
-            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#121622] p-3">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-amber-400/20 font-achiko text-xs font-black text-amber-400">
+          <div className="mt-2 hidden border-t border-white/10 pt-5 lg:mt-8 lg:block">
+            <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none lg:gap-3 lg:rounded-lg lg:bg-white/[0.03] lg:p-3">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/5 font-semibold text-amber-400">
                 {user?.name?.slice(0, 2).toUpperCase() || "KT"}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-white">
+                <p className="truncate text-xs font-medium text-white">
                   {user?.name}
                 </p>
                 <p className="truncate text-[10px] text-white/40">
@@ -815,17 +887,17 @@ export default function AdminDashboard({ locale }: { locale: string }) {
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="flex shrink-0 items-center gap-4 lg:mt-3 lg:justify-between">
               <a
                 href={`/${locale}`}
-                className="text-[10px] font-bold text-white/50 hover:text-amber-300 transition"
+                className="text-[11px] text-white/50 transition hover:text-amber-300"
               >
                 ← {t("ui.public_portfolio")}
               </a>
               <button
                 type="button"
                 onClick={signOut}
-                className="text-[10px] font-bold text-rose-400/80 hover:text-rose-300 transition"
+                className="text-[11px] text-white/50 transition hover:text-rose-300"
               >
                 {t("logout")}
               </button>
@@ -834,16 +906,10 @@ export default function AdminDashboard({ locale }: { locale: string }) {
         </aside>
 
         {/* Main Content Area */}
-        <div className="min-w-0 px-4 py-6 sm:px-8 lg:px-10 print:p-0">
-          <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5 print:hidden">
+        <div className="min-w-0 px-4 py-5 sm:px-8 lg:px-10 lg:py-8 print:p-0">
+          <header className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between print:hidden">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-400">
-                {t("ui.console_label")} ·{" "}
-                {new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-US", { dateStyle: "full" }).format(
-                  new Date(),
-                )}
-              </p>
-              <h1 className="mt-1 font-achiko text-2xl text-white sm:text-3xl">
+              <h1 className="font-achiko text-2xl text-white sm:text-3xl">
                 {view === "overview" && t("ui.nav.overview")}
                 {view === "proposals" && t("ui.headers.proposals")}
                 {view === "studio" && t("ui.nav.studio")}
@@ -852,12 +918,12 @@ export default function AdminDashboard({ locale }: { locale: string }) {
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full gap-2 sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={() => setRefreshKey((k) => k + 1)}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#121622] px-3.5 py-2 text-xs font-bold text-white/80 transition hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#121622] px-3.5 py-2.5 text-xs font-medium text-white/80 transition hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50 sm:flex-none"
               >
                 <i
                   className={`pi pi-refresh text-xs ${loading ? "animate-spin" : ""}`}
@@ -869,7 +935,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 <button
                   type="button"
                   onClick={() => openTestimonialEditor()}
-                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400 bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-semibold text-black hover:bg-amber-300 sm:flex-none"
                 >
                   <i className="pi pi-plus text-xs" />
                   <span>{t("ui.new_testimonial")}</span>
@@ -878,7 +944,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 <button
                   type="button"
                   onClick={() => setView("studio")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-400 hover:text-black"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-amber-300 sm:flex-none"
                 >
                   <i className="pi pi-plus text-xs" />
                   <span>{t("ui.new_proposal")}</span>
@@ -939,7 +1005,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 ].map((kpi) => (
                   <div
                     key={kpi.label}
-                    className="rounded-2xl border border-white/10 bg-[#0e121b] p-5 shadow-xl"
+                    className="rounded-2xl border border-white/10 bg-[#0e121b] p-5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
@@ -954,8 +1020,8 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 ))}
               </div>
 
-              <div className="grid gap-8 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.9fr)]">
-                <section className="rounded-2xl border border-white/10 bg-[#0e121b] p-6 shadow-xl">
+              <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.9fr)] xl:gap-8">
+                <section className="min-w-0 rounded-2xl border border-white/10 bg-[#0e121b] p-5 sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <h2 className="font-achiko text-lg text-white">
@@ -974,19 +1040,17 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                     </button>
                   </div>
 
-                  <ProposalTable
+                  <RecentProposalCards
                     locale={locale}
                     proposals={proposals.slice(0, 6)}
                     loading={loading}
                     onOpenDetail={openProposalDetail}
                     onOpenPreview={openDocumentPreview}
-                    onStatus={changeProposalStatus}
-                    onDelete={removeProposal}
                   />
                 </section>
 
-                <section className="space-y-6">
-                  <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-6 shadow-xl">
+                <section className="min-w-0 space-y-6">
+                  <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-5 sm:p-6">
                     <h2 className="font-achiko text-lg text-white">
                       {t("ui.financial_volume")}
                     </h2>
@@ -1017,7 +1081,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-6 shadow-xl">
+                  <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-5 sm:p-6">
                     <div className="flex items-center justify-between">
                       <h2 className="font-achiko text-lg text-white">
                         {t("ui.recent_clients")}
@@ -1085,7 +1149,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 </select>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-4 sm:p-6 shadow-xl">
+              <div className="rounded-2xl border border-white/10 bg-[#0e121b] p-3 sm:p-6">
                 <ProposalTable
                   locale={locale}
                   proposals={proposals}
@@ -1138,7 +1202,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0e121b] p-4 shadow-xl">
+              <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0e121b] p-2 sm:p-4">
                 <table className="w-full min-w-[750px] text-left text-xs">
                   <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-white/40">
                     <tr>
@@ -1234,7 +1298,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 {testimonials.map((testimonial) => (
                   <div
                     key={testimonial.id}
-                    className={`flex flex-col justify-between rounded-2xl border p-6 shadow-xl transition ${
+                    className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
                       !testimonial.isPublished
                         ? "border-amber-400/50 bg-[#121622]"
                         : "border-white/10 bg-[#0e121b]"
@@ -1314,7 +1378,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 ))}
 
                 {testimonials.length === 0 && (
-                  <div className="col-span-2 rounded-2xl border border-white/10 bg-[#0e121b] p-12 text-center text-xs text-white/40">
+                  <div className="col-span-full rounded-2xl border border-white/10 bg-[#0e121b] p-8 text-center text-xs text-white/40">
                     {t("ui.no_testimonials")}
                   </div>
                 )}
@@ -1326,10 +1390,10 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
       {/* CLIENT MODAL */}
       {clientDialog && (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm print:hidden">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-3 sm:p-4 print:hidden">
           <form
             onSubmit={saveClient}
-            className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#10141e] p-6 shadow-2xl space-y-4"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-white/15 bg-[#10141e] p-4 shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="font-achiko text-xl text-white">
@@ -1418,10 +1482,10 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
       {/* TESTIMONIAL MODAL */}
       {testimonialDialog && (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm print:hidden">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-3 sm:p-4 print:hidden">
           <form
             onSubmit={saveTestimonial}
-            className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#10141e] p-6 shadow-2xl space-y-4"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-white/15 bg-[#10141e] p-4 shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="font-achiko text-xl text-white">
@@ -1536,12 +1600,12 @@ export default function AdminDashboard({ locale }: { locale: string }) {
       {/* PROPOSAL DETAIL MODAL */}
       {(selectedProposal || detailLoading) && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm print:hidden"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/80 p-3 sm:p-4 print:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedProposal(null);
           }}
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[#10141e] p-6 shadow-2xl">
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[#10141e] p-4 shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:p-6">
             {detailLoading || !selectedProposal ? (
               <p className="py-12 text-center text-xs text-white/50">
                 {t("ui.loading_proposal_detail")}
@@ -1648,9 +1712,9 @@ export default function AdminDashboard({ locale }: { locale: string }) {
 
       {/* FULL DOCUMENT PREVIEW MODAL */}
       {previewDocumentData && (
-        <div className="proposal-preview-overlay fixed inset-0 z-50 overflow-y-auto bg-black/90 p-4 sm:p-8 backdrop-blur-md">
-          <div className="sticky top-4 z-50 mx-auto flex max-w-[210mm] justify-between rounded-xl border border-white/15 bg-[#121622] p-4 text-white shadow-2xl print:hidden">
-            <div className="flex items-center gap-3">
+        <div className="proposal-preview-overlay fixed inset-0 z-50 overflow-y-auto bg-black/90 p-2 sm:p-8">
+          <div className="sticky top-2 z-50 mx-auto flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#121622] p-3 text-white shadow-lg sm:top-4 sm:p-4 print:hidden">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
               <span className="font-achiko text-base font-bold text-amber-400">
                 {t("ui.official_document")}
               </span>
@@ -1658,7 +1722,7 @@ export default function AdminDashboard({ locale }: { locale: string }) {
                 {t("ui.a4_pdf_note")}
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -1686,6 +1750,106 @@ export default function AdminDashboard({ locale }: { locale: string }) {
   );
 }
 
+function RecentProposalCards({
+  locale,
+  proposals,
+  loading,
+  onOpenDetail,
+  onOpenPreview,
+}: {
+  locale: string;
+  proposals: Proposal[];
+  loading: boolean;
+  onOpenDetail: (p: Proposal) => void;
+  onOpenPreview: (p: Proposal) => void;
+}) {
+  const t = useTranslations("AdminPage");
+  const shouldReduceMotion = useReducedMotion();
+
+  if (loading && proposals.length === 0) {
+    return (
+      <p className="py-10 text-center text-xs text-white/45" role="status">
+        {t("ui.loading_proposals")}
+      </p>
+    );
+  }
+
+  if (proposals.length === 0) {
+    return (
+      <p className="py-10 text-center text-xs text-white/45">
+        {t("ui.no_proposals")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {proposals.map((proposal, index) => (
+        <motion.article
+          key={proposal.id}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.2,
+            delay: shouldReduceMotion ? 0 : index * 0.035,
+            ease: "easeOut",
+          }}
+          className="min-w-0 rounded-xl border border-white/10 bg-[#111620] p-4 transition-colors hover:border-white/20 sm:p-5"
+        >
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold tracking-wide text-amber-400">
+              {proposal.proposalNumber}
+            </span>
+            <StatusBadge status={proposal.status} />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenDetail(proposal)}
+            className="mt-2 block w-full min-w-0 text-left text-sm font-semibold leading-snug text-white transition-colors hover:text-amber-300"
+          >
+            <span className="line-clamp-2 break-words">{proposal.title}</span>
+          </button>
+
+          <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/[0.07] pt-3">
+            <div className="min-w-0 flex-1">
+              <span className="block truncate text-xs text-white/75">
+                {getClientName(proposal.client)}
+              </span>
+              <span className="mt-1 block text-[11px] text-white/40">
+                {formatDate(proposal.createdAt, locale)}
+              </span>
+            </div>
+            <strong className="shrink-0 text-sm font-semibold text-white">
+              {formatMoney(proposal.totalAmount, proposal.currency, locale)}
+            </strong>
+          </div>
+
+          <div className="mt-3 flex justify-end gap-2 border-t border-white/[0.07] pt-3">
+            <button
+              type="button"
+              onClick={() => onOpenDetail(proposal)}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/70 transition-colors hover:border-white/20 hover:text-white"
+            >
+              <i className="pi pi-eye text-xs" aria-hidden="true" />
+              {t("ui.view_details")}
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPreview(proposal)}
+              aria-label={t("ui.print_preview")}
+              title={t("ui.print_preview")}
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 text-white/70 transition-colors hover:border-amber-400/40 hover:text-amber-300"
+            >
+              <i className="pi pi-print text-xs" aria-hidden="true" />
+            </button>
+          </div>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+
 function ProposalTable({
   locale,
   proposals,
@@ -1709,7 +1873,15 @@ function ProposalTable({
   const t = useTranslations("AdminPage");
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[800px] text-left text-xs">
+      <table className="w-full min-w-[800px] table-fixed text-left text-xs">
+        <colgroup>
+          <col className="w-[30%]" />
+          <col className="w-[20%]" />
+          <col className="w-[13%]" />
+          <col className="w-[12%]" />
+          <col className="w-[13%]" />
+          <col className="w-[12%]" />
+        </colgroup>
         <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-white/40">
           <tr>
             <th className="py-3 px-4">{t("ui.proposal_table.reference_subject")}</th>
@@ -1723,16 +1895,16 @@ function ProposalTable({
         <tbody className="divide-y divide-white/10">
           {proposals.map((p) => (
             <tr key={p.id} className="hover:bg-white/[0.02] transition">
-              <td className="py-3.5 px-4 max-w-[260px]">
+              <td className="max-w-0 overflow-hidden px-4 py-3.5">
                 <button
                   type="button"
                   onClick={() => onOpenDetail(p)}
-                  className="text-left group"
+                  className="group block w-full min-w-0 overflow-hidden text-left"
                 >
                   <span className="block text-[10px] font-bold text-amber-400">
                     {p.proposalNumber}
                   </span>
-                  <strong className="block truncate text-xs text-white group-hover:text-amber-300">
+                  <strong className="block overflow-hidden text-ellipsis text-xs text-white group-hover:text-amber-300 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
                     {p.title}
                   </strong>
                 </button>

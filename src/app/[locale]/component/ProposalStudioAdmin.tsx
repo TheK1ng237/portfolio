@@ -206,15 +206,15 @@ export default function ProposalStudioAdmin({
   return (
     <div className="space-y-6">
       {/* Studio Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#121620]/90 p-4 shadow-xl backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-4">
-          <div>
+      <div className="flex flex-col gap-4 rounded-xl border border-white/10 bg-[#121620] p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+          <div className="w-full min-w-0 sm:w-auto">
             <label htmlFor="studio-template" className="block text-[10px] font-bold uppercase tracking-wider text-amber-400">
               {t("template_label")}
             </label>
             <select
               id="studio-template"
-              className="mt-1 rounded-lg border border-white/15 bg-[#0b0d14] px-3 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full min-w-0 rounded-lg border border-white/15 bg-[#0b0d14] px-3 py-2 text-xs font-medium text-white focus:border-amber-400 focus:outline-none sm:w-auto sm:min-w-48"
               value={template}
               onChange={(e) => setTemplate(e.target.value as "gshi" | "weglow" | "custom")}
             >
@@ -224,13 +224,13 @@ export default function ProposalStudioAdmin({
             </select>
           </div>
 
-          <div>
+          <div className="w-full min-w-0 sm:w-auto">
             <label htmlFor="studio-client" className="block text-[10px] font-bold uppercase tracking-wider text-amber-400">
               {t("client_label")}
             </label>
             <select
               id="studio-client"
-              className="mt-1 rounded-lg border border-white/15 bg-[#0b0d14] px-3 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0b0d14] px-3 py-2 text-xs font-medium text-white focus:border-amber-400 focus:outline-none sm:w-auto sm:max-w-96"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
             >
@@ -251,7 +251,7 @@ export default function ProposalStudioAdmin({
           type="button"
           onClick={handleSaveToDatabase}
           disabled={saving || !selectedClientId}
-          className="inline-flex items-center gap-2 rounded-lg border border-amber-400/50 bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-[0_0_15px_rgba(255,200,44,0.3)] transition hover:scale-105 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-xs font-semibold text-black transition-colors hover:bg-amber-300 disabled:opacity-50 sm:w-auto"
         >
           <i className={`pi ${saving ? "pi-spin pi-spinner" : "pi-save"} text-xs`} />
           <span>{saving ? t("saving") : t("save")}</span>
@@ -271,7 +271,7 @@ export default function ProposalStudioAdmin({
       )}
 
       {/* Editor Viewport */}
-      <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-4 sm:p-6 shadow-2xl">
+      <div className="rounded-2xl border border-white/10 bg-[#0d1017] p-2 sm:p-4">
         <ProposalEditor initialProposal={proposalData} />
       </div>
     </div>

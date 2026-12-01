@@ -470,11 +470,10 @@ export default function ProposalEditor({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 font-azurio text-white md:px-8">
-      <section className="mb-8 border border-white/10 bg-[#121526] p-5 shadow-xl md:p-7 print:hidden">
+      <section className="mb-8 border border-white/10 bg-[#121526] p-4 sm:p-5 md:p-7 print:hidden">
         <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
           <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#ffc82c]">{t("ui.generator_title")} · {proposal.brand}</p>
-            <h1 className="font-achiko text-2xl text-white md:text-3xl">{t("ui.generator_heading")}</h1>
+            <h2 className="font-achiko text-2xl text-white md:text-3xl">{t("ui.generator_heading")}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">{t("ui.generator_description")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -637,7 +636,7 @@ export default function ProposalEditor({
       </div>
 
       {isPreviewOpen && (
-        <div className="proposal-preview-overlay fixed inset-0 z-50 overflow-y-auto bg-black/90 p-4 backdrop-blur-md sm:p-8">
+        <div className="proposal-preview-overlay fixed inset-0 z-50 overflow-y-auto bg-black/90 p-2 sm:p-8">
           <div className="mx-auto mb-6 flex max-w-[210mm] justify-between rounded border border-white/15 bg-[#121622] p-4 text-white print:hidden">
             <h2 className="font-achiko text-base font-bold text-[#ffc82c]">{t("ui.generator_title")}</h2>
             <button type="button" onClick={() => setIsPreviewOpen(false)} className="border border-white/20 px-3 py-2 text-xs font-bold text-white/75 hover:bg-white/10 hover:text-white">
